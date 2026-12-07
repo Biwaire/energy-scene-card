@@ -9,7 +9,7 @@ Une carte [Home Assistant](https://www.home-assistant.io/) qui affiche ta produc
   <img src="images/apercu-details.png" width="260" alt="Panneau Détails">
 </p>
 
-> *English summary:* a Lovelace card showing solar production, grid, house and batteries over a scene with animated energy flows (with live power labels), glowing glass tiles, one gauge per battery (reserve mark, end time), a details panel grouped into sections, fullscreen mode and a visual editor. Works with any power sensors. Installable through HACS (custom repository).
+> *English summary:* a Lovelace card showing solar production, grid, house and batteries over a scene with animated energy flows (with live power labels), glowing glass tiles, one gauge per battery (reserve mark, end time), a details panel grouped into sections, fullscreen mode and a visual editor. Works with any power sensors. Installable through HACS (custom repository). Licensed under CC BY-NC-SA 4.0 (no resale).
 
 ## Fonctionnalités
 
@@ -140,7 +140,6 @@ background: /local/ma-maison.jpg
 
 L'image de démo a été **générée par IA** (ChatGPT). Projet non officiel, sans lien avec une marque ou un fabricant.
 
-
 ## Licence
 
 © 2026 **Biwaire** · [CC BY-NC-SA 4.0](LICENSE) (code, images et textes)
@@ -154,7 +153,5 @@ L'image de démo a été **générée par IA** (ChatGPT). Projet non officiel, s
 - Aucune garantie : fourni tel quel, chacun l'utilise sous sa propre responsabilité.
 
 ## Assistance
-
-Seule la **version officielle** de ce dépôt est suivie. Si vous avez modifié le code, vérifiez d'abord que le problème existe aussi avec la version officielle non modifiée avant de le signaler : les versions modifiées par d'autres ne sont pas prises en charge.
 
 Seule la **version officielle** de ce dépôt est suivie. Si vous avez modifié le code, vérifiez d'abord que le problème existe aussi avec la version officielle non modifiée avant de le signaler : les versions modifiées par d'autres ne sont pas prises en charge.
