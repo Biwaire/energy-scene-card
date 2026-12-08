@@ -20,6 +20,7 @@ Une carte [Home Assistant](https://www.home-assistant.io/) qui affiche ta produc
 - **Panneau « Détails »** rangé **en rubriques** (Batteries, Solaire, Réseau, Coûts, Eau chaude, Suivi) : valeurs, lignes, bouton interrupteur, et même d'autres cartes Lovelace
 - **Plein écran**, avec passage automatique en paysage sur téléphone
 - **Éditeur visuel** avec sélecteurs d'entités
+- **Batteries Zendure et Izypower / Isypower détectées automatiquement** (niveau, charge / décharge, température, production solaire)
 - Fonctionne avec **n'importe quels capteurs de puissance**, sans dépendance
 
 ## Installation
@@ -46,6 +47,20 @@ batteries:
     soc_entity: sensor.batterie_niveau      # %
 ```
 
+### Avec des batteries Zendure (ou Izypower / Isypower)
+
+Encore plus simple : il suffit du réseau, le reste est trouvé tout seul.
+
+```yaml
+type: custom:energy-scene-card
+grid_entity: sensor.puissance_reseau        # positif = import
+```
+
+- **Batteries** : chaque Zendure de l'intégration Zendure est détectée (jusqu'à 6), avec son nom, son niveau (`…_electric_level`), sa charge (`…_output_pack_power`), sa décharge (`…_pack_input_power`) et sa température (`…_hyper_tmp`). Sans Zendure, les Izypower / Isypower (`…_pile_average`) sont cherchées.
+- **Production solaire** : si `solar_entity` est vide, c'est la somme des entrées solaires des Zendure (`…_solar_input_power`). Si vous avez d'autres panneaux (micro-onduleurs…), renseignez plutôt votre capteur de production totale.
+- Dans l'éditeur, le bouton **« 🔍 Ajouter mes batteries Zendure / Izypower »** les écrit dans la liste pour les renommer, ajouter la capacité, le mini…
+- Pour couper la détection : `auto_batteries: false`.
+
 Tout se règle aussi dans l'**éditeur visuel** de la carte (menu ⋮ de la carte → Modifier).
 Si ton capteur réseau ou batterie a le signe inverse, utilise `grid_invert: true` / `battery_invert: true`.
 
@@ -55,12 +70,13 @@ Plus d'exemples dans [`examples/`](examples).
 
 | Option | Description |
 |---|---|
-| `solar_entity` | Production solaire (W ou kW) |
+| `solar_entity` | Production solaire (W ou kW). Vide = somme des entrées solaires des Zendure détectées |
 | `grid_entity` | Puissance réseau (positif = import ; `grid_invert: true` pour inverser) |
 | `house_entity` | Consommation de la maison (facultatif, sinon calculée) |
-| `batteries` | Liste `{name, power_entity, soc_entity, capacity, min_soc, max_soc}` : une tuile par batterie. `capacity` (kWh) donne l'heure de fin de charge / décharge, `min_soc` (%) affiche le repère de réserve et « réserve atteinte », `max_soc` (%, défaut 100) le niveau de fin de charge |
+| `batteries` | Liste `{name, power_entity, soc_entity, capacity, min_soc, max_soc}` : une tuile par batterie. À la place de `power_entity`, deux capteurs positifs : `charge_entity` et `discharge_entity` (comme Zendure). En plus : `temperature_entity` (affichée sur la tuile), `invert: true` (inverse cette batterie seule). `capacity` (kWh) donne l'heure de fin de charge / décharge, `min_soc` (%) affiche le repère de réserve et « réserve atteinte », `max_soc` (%, défaut 100) le niveau de fin de charge |
 | `battery_entity`, `battery_soc_entity` | Version simple pour une seule batterie |
 | `battery_invert` | Inverse le signe de la puissance des batteries |
+| `auto_batteries` | Détection automatique des batteries Zendure / Izypower quand aucune batterie n'est renseignée (défaut `true`) |
 | `extras` | Pastilles en plus : `name`, `entity`, `icon`, `color`, `unit` (jusqu'à 6) |
 | `chips` | Petites puces : `name`, `entity`, `icon`, `color`, `unit`, `decimals`, `format` |
 | `chips_position` | `top` (défaut) ou `bottom` |
@@ -131,6 +147,7 @@ background: /local/ma-maison.jpg
 
 ## Nouveautés
 
+- **0.21** : batteries **Zendure** et **Izypower / Isypower** détectées automatiquement (jusqu'à 6), production solaire des Zendure, capteurs séparés de charge et de décharge (`charge_entity`, `discharge_entity`), température sur la tuile, inversion par batterie, bouton « Ajouter mes batteries » dans l'éditeur.
 - **0.20** : panneau Détails en rubriques (automatiques ou `section:`), bouton Auto / Manuel en haut du panneau, textes dans la langue de Home Assistant dès le premier affichage.
 - **0.19** : panneau Détails au style lumineux (couleur selon l'icône), bouton Auto / Manuel en verre lumineux, icônes des pastilles gardées sur grand écran.
 - **0.18** : nouvelles tuiles lumineuses (fond sombre, liseré et valeur de la couleur de chaque élément), jauges batteries en segments.
