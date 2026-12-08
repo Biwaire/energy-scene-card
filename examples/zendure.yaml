@@ -1,0 +1,4 @@
+# Batteries Zendure détectées automatiquement : seul le réseau est nécessaire
+type: custom:energy-scene-card
+title: Ma maison
+grid_entity: sensor.puissance_reseau   # positif = import
