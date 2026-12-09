@@ -144,6 +144,7 @@ La scène s'adapte à l'espace disponible : l'image est recadrée pour que la ma
 
 - La position est **enregistrée dans le tableau de bord** : elle est la même sur tous vos écrans.
 - Deux placements séparés : un pour les écrans **en paysage**, un pour les écrans **en portrait**.
+- Les tuiles **ne se chevauchent jamais** : lâchée sur une autre, une tuile glisse vers la place libre la plus proche (les tuiles batteries et les boutons sont aussi évités).
 - Réservé aux **administrateurs** de Home Assistant (pas de tuile déplacée par erreur par les enfants 😉).
 - Pour tout remettre en place : éditeur › **↺ Remettre les tuiles déplacées à leur place**.
 - Pour désactiver : `move_tiles: false`.
@@ -180,6 +181,7 @@ Astuce : ouvre ta photo dans un logiciel de dessin, pointe chaque endroit avec l
 
 ## Nouveautés
 
+- **0.22.1** : les tuiles déplacées ne se chevauchent plus (elles glissent vers la place libre la plus proche, en évitant aussi les tuiles batteries et les boutons).
 - **0.22** : nouvelle image de démo avec sa **version portrait** (téléphones et tablettes debout, option `background_portrait`), flux à angles (option `routes`), flux des batteries qui part des tuiles batteries, **tuiles déplaçables par appui long**, réserve et charge maxi lues dans un capteur (`min_soc_entity`, `max_soc_entity`), exemples sous chaque champ de l'éditeur, interrupteur pour masquer les flux (`show_flows`).
 - **0.21** : batteries **Zendure** et **Izypower / Isypower** détectées automatiquement (jusqu'à 6), production solaire des Zendure, capteurs séparés de charge et de décharge (`charge_entity`, `discharge_entity`), température sur la tuile, inversion par batterie, bouton « Ajouter mes batteries » dans l'éditeur.
 - **0.20** : panneau Détails en rubriques (automatiques ou `section:`), bouton Auto / Manuel en haut du panneau, textes dans la langue de Home Assistant dès le premier affichage.
