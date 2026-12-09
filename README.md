@@ -91,6 +91,7 @@ Plus d'exemples dans [`examples/`](examples).
 | `bottom_cards_narrow` | Sur téléphone : `side` (défaut, cartes côte à côte réduites), `swipe` (carrousel à faire glisser) ou `stack` (l'une sous l'autre) |
 | `bottom_cards_width` | Largeur (px) à laquelle les cartes sont dessinées avant réduction en mode `side` (défaut 320 ; plus petit = texte plus gros) |
 | `title` | Titre affiché en haut à gauche |
+| `demo` | Décor de démo quand `background` est vide : `coucher` (coucher de soleil, défaut) ou `montagne` (maison au pied des montagnes) |
 | `background` | URL d'une image de fond (sinon image de démo) |
 | `background_portrait` | Image pour les écrans en portrait (téléphone, tablette debout) : votre photo paysage **prolongée en haut et en bas**, même largeur de cadrage |
 | `portrait_top` | Où commence la photo paysage dans l'image portrait, en % de sa hauteur (ex. `57.85`) : les flux restent ainsi aux mêmes positions |
@@ -101,6 +102,8 @@ Plus d'exemples dans [`examples/`](examples).
 | `routes` | Points de passage des flux, en % : `solar`, `grid`, `battery` (liste de `[x, y]` entre le départ et la maison), pour des tracés à angles |
 | `battery_from_tiles` | Le flux des batteries part du haut des tuiles batteries (défaut `true`) ; `false` = il part du point `battery` |
 | `move_tiles` | Déplacement des pastilles et des grandes tuiles par appui long (défaut `true`, administrateurs) |
+| `points_portrait`, `routes_portrait` | Flux posés sur l'image portrait (écrits tout seuls par 📍) |
+| `place_flows` | `false` = pas de mode placement par appui long sur la photo |
 | `show_flows` | `false` = pas de flux sur la photo (lignes et puissances masquées), les pastilles et les tuiles restent |
 | `positions` | Positions des tuiles déplacées (écrit tout seul par l'appui long) |
 | `flow_curve` | Courbure des flux : `0` = lignes droites (défaut), ex. `60` pour les arrondir |
@@ -137,6 +140,22 @@ Les dates et horodatages sont affichés lisiblement ; les nombres prennent l'uni
 ## Mise en page dynamique
 
 La scène s'adapte à l'espace disponible : l'image est recadrée pour que la maison, les panneaux et les flux restent visibles entre le haut (puces, pastilles) et le bas (batteries / cartes). Sur téléphone en paysage, les pastilles et puces se compactent sur une ligne. Le bas (`bottom_cards`, tuiles batteries) reste toujours visible. Option : `bottom_fold: true` ajoute une petite flèche pour le replier, et le replie automatiquement s'il prend trop de place.
+
+## Placer les flux sur sa photo 📍
+
+Plus besoin de calculer des pourcentages : on pose les flux **en touchant la photo**.
+
+1. Mettez votre photo dans `/config/www/` et indiquez-la dans **Image de fond** (ex. `/local/ma-maison.jpg`).
+2. Dans l'éditeur, cliquez **📍 Placer les flux sur la photo** : l'aperçu passe en mode placement.
+   *Ou, directement sur le tableau de bord : **appui long (1 s) sur la photo** (administrateurs).*
+3. Choisissez un flux dans la barre et touchez la photo :
+   - **☀ Panneaux**, **⚡ Réseau** : 1er appui = point de départ, appuis suivants = **coudes** vers la maison ;
+   - **🏠 Maison** : là où les flux arrivent ;
+   - **🔋 Batterie** : le flux part des tuiles batteries, chaque appui ajoute un coude ;
+   - **↺ Effacer les coudes** pour recommencer un flux.
+4. **✓ Terminer**, puis enregistrez la carte (sur le tableau de bord, c'est enregistré tout seul).
+
+**Mode portrait** (téléphone, tablette debout) : ajoutez une **Image de fond pour écran en portrait**, puis faites l'appui long sur un écran tenu debout et placez les flux sur cette image. Ils sont gardés à part (`points_portrait`, `routes_portrait`), l'image portrait n'a donc pas besoin d'être la même photo que la paysage.
 
 ## Déplacer les tuiles
 
@@ -181,6 +200,8 @@ Astuce : ouvre ta photo dans un logiciel de dessin, pointe chaque endroit avec l
 
 ## Nouveautés
 
+- **1.0.0** : **📍 placer les flux en touchant la photo** (paysage et portrait, coudes compris), image portrait réglable dans l'éditeur (`background_portrait`, `portrait_top`), flux du portrait indépendants (`points_portrait`, `routes_portrait`).
+- **0.23** : deuxième décor de démo **« Maison au pied des montagnes »** (paysage + portrait, flux déjà placés), au choix dans l'éditeur (`demo: montagne`).
 - **0.22.1** : les tuiles déplacées ne se chevauchent plus (elles glissent vers la place libre la plus proche, en évitant aussi les tuiles batteries et les boutons).
 - **0.22** : nouvelle image de démo avec sa **version portrait** (téléphones et tablettes debout, option `background_portrait`), flux à angles (option `routes`), flux des batteries qui part des tuiles batteries, **tuiles déplaçables par appui long**, réserve et charge maxi lues dans un capteur (`min_soc_entity`, `max_soc_entity`), exemples sous chaque champ de l'éditeur, interrupteur pour masquer les flux (`show_flows`).
 - **0.21** : batteries **Zendure** et **Izypower / Isypower** détectées automatiquement (jusqu'à 6), production solaire des Zendure, capteurs séparés de charge et de décharge (`charge_entity`, `discharge_entity`), température sur la tuile, inversion par batterie, bouton « Ajouter mes batteries » dans l'éditeur.
