@@ -73,7 +73,7 @@ Plus d'exemples dans [`examples/`](examples).
 | `solar_entity` | Production solaire (W ou kW). Vide = somme des entrées solaires des Zendure détectées |
 | `grid_entity` | Puissance réseau (positif = import ; `grid_invert: true` pour inverser) |
 | `house_entity` | Consommation de la maison (facultatif, sinon calculée) |
-| `batteries` | Liste `{name, power_entity, soc_entity, capacity, min_soc, max_soc}` : une tuile par batterie. À la place de `power_entity`, deux capteurs positifs : `charge_entity` et `discharge_entity` (comme Zendure). En plus : `temperature_entity` (affichée sur la tuile), `invert: true` (inverse cette batterie seule). `capacity` (kWh) donne l'heure de fin de charge / décharge, `min_soc` (%) affiche le repère de réserve et « réserve atteinte », `max_soc` (%, défaut 100) le niveau de fin de charge |
+| `batteries` | Liste `{name, power_entity, soc_entity, capacity, min_soc, max_soc}` : une tuile par batterie. À la place de `power_entity`, deux capteurs positifs : `charge_entity` et `discharge_entity` (comme Zendure). En plus : `temperature_entity` (affichée sur la tuile), `invert: true` (inverse cette batterie seule). Réserve et charge maxi lues dans un capteur : `min_soc_entity`, `max_soc_entity` (prioritaires sur `min_soc` / `max_soc` ; trouvées toutes seules sur les Zendure). `capacity` (kWh) donne l'heure de fin de charge / décharge, `min_soc` (%) affiche le repère de réserve et « réserve atteinte », `max_soc` (%, défaut 100) le niveau de fin de charge |
 | `battery_entity`, `battery_soc_entity` | Version simple pour une seule batterie |
 | `battery_invert` | Inverse le signe de la puissance des batteries |
 | `auto_batteries` | Détection automatique des batteries Zendure / Izypower quand aucune batterie n'est renseignée (défaut `true`) |
@@ -92,10 +92,17 @@ Plus d'exemples dans [`examples/`](examples).
 | `bottom_cards_width` | Largeur (px) à laquelle les cartes sont dessinées avant réduction en mode `side` (défaut 320 ; plus petit = texte plus gros) |
 | `title` | Titre affiché en haut à gauche |
 | `background` | URL d'une image de fond (sinon image de démo) |
+| `background_portrait` | Image pour les écrans en portrait (téléphone, tablette debout) : votre photo paysage **prolongée en haut et en bas**, même largeur de cadrage |
+| `portrait_top` | Où commence la photo paysage dans l'image portrait, en % de sa hauteur (ex. `57.85`) : les flux restent ainsi aux mêmes positions |
 | `fullscreen` | La scène remplit la vue |
 | `fullscreen_button` | Bouton plein écran (défaut `true`) |
 | `landscape_fullscreen` | Plein écran automatique en paysage sur téléphone |
 | `points` | Positions des flux sur l'image, en % : `solar`, `house`, `grid`, `battery` (`[x, y]`) |
+| `routes` | Points de passage des flux, en % : `solar`, `grid`, `battery` (liste de `[x, y]` entre le départ et la maison), pour des tracés à angles |
+| `battery_from_tiles` | Le flux des batteries part du haut des tuiles batteries (défaut `true`) ; `false` = il part du point `battery` |
+| `move_tiles` | Déplacement des pastilles et des grandes tuiles par appui long (défaut `true`, administrateurs) |
+| `show_flows` | `false` = pas de flux sur la photo (lignes et puissances masquées), les pastilles et les tuiles restent |
+| `positions` | Positions des tuiles déplacées (écrit tout seul par l'appui long) |
 | `flow_curve` | Courbure des flux : `0` = lignes droites (défaut), ex. `60` pour les arrondir |
 | `flow_labels` | Puissance affichée sur chaque flux (défaut `true`) |
 | `fit`, `zoom`, `anchor`, `focus`, `mobile_ratio` | Réglages avancés du cadrage de l'image |
@@ -131,13 +138,39 @@ Les dates et horodatages sont affichés lisiblement ; les nombres prennent l'uni
 
 La scène s'adapte à l'espace disponible : l'image est recadrée pour que la maison, les panneaux et les flux restent visibles entre le haut (puces, pastilles) et le bas (batteries / cartes). Sur téléphone en paysage, les pastilles et puces se compactent sur une ligne. Le bas (`bottom_cards`, tuiles batteries) reste toujours visible. Option : `bottom_fold: true` ajoute une petite flèche pour le replier, et le replie automatiquement s'il prend trop de place.
 
+## Déplacer les tuiles
+
+**Appui long** (½ seconde) sur une pastille du haut ou une grande tuile (Production, Maison, Réseau…), puis **glissez-la** où vous voulez sur la photo et lâchez.
+
+- La position est **enregistrée dans le tableau de bord** : elle est la même sur tous vos écrans.
+- Deux placements séparés : un pour les écrans **en paysage**, un pour les écrans **en portrait**.
+- Réservé aux **administrateurs** de Home Assistant (pas de tuile déplacée par erreur par les enfants 😉).
+- Pour tout remettre en place : éditeur › **↺ Remettre les tuiles déplacées à leur place**.
+- Pour désactiver : `move_tiles: false`.
+- Tableau de bord en YAML : la position est gardée jusqu'au rechargement ; recopiez l'option `positions` dans votre YAML.
+
 ## Utiliser sa propre image
 
 Mets ton image dans `/config/www/` puis :
 
 ```yaml
 background: /local/ma-maison.jpg
+points:            # où arrivent les flux, en % de l'image : [x, y] (x de gauche à droite, y de haut en bas)
+  solar: [30, 40]
+  house: [60, 55]
+  grid: [92, 60]
+  battery: [45, 80]
 ```
+
+Pour des flux **à angles** (qui longent un mur, une allée…), ajoute des points de passage avec `routes` : le flux part de son point, passe par chaque point de la liste, puis arrive à la maison.
+
+```yaml
+routes:
+  battery: [[55, 60], [60, 60]]   # de la batterie, puis à droite, puis vers la maison
+  grid: [[80, 60]]
+```
+
+Astuce : ouvre ta photo dans un logiciel de dessin, pointe chaque endroit avec la souris, et divise la position par la taille de l'image × 100.
 
 ## Dépannage
 
@@ -147,7 +180,7 @@ background: /local/ma-maison.jpg
 
 ## Nouveautés
 
-- **0.21** : batteries **Zendure** et **Izypower / Isypower** détectées automatiquement (jusqu'à 6), production solaire des Zendure, capteurs séparés de charge et de décharge (`charge_entity`, `discharge_entity`), température sur la tuile, inversion par batterie, bouton « Ajouter mes batteries » dans l'éditeur.
+- **0.21** : nouvelle image de démo avec sa **version portrait** (téléphones et tablettes debout, option `background_portrait`), flux des batteries qui part des tuiles batteries, **tuiles déplaçables par appui long**, réserve lue dans un capteur (`min_soc_entity`), exemples sous chaque champ de l'éditeur, interrupteur pour masquer les flux (`show_flows`), flux à angles avec l'option **`routes`** (points de passage) ; batteries **Zendure** et **Izypower / Isypower** détectées automatiquement (jusqu'à 6), production solaire des Zendure, capteurs séparés de charge et de décharge (`charge_entity`, `discharge_entity`), température sur la tuile, inversion par batterie, bouton « Ajouter mes batteries » dans l'éditeur.
 - **0.20** : panneau Détails en rubriques (automatiques ou `section:`), bouton Auto / Manuel en haut du panneau, textes dans la langue de Home Assistant dès le premier affichage.
 - **0.19** : panneau Détails au style lumineux (couleur selon l'icône), bouton Auto / Manuel en verre lumineux, icônes des pastilles gardées sur grand écran.
 - **0.18** : nouvelles tuiles lumineuses (fond sombre, liseré et valeur de la couleur de chaque élément), jauges batteries en segments.
