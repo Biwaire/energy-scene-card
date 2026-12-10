@@ -32,6 +32,7 @@ Rien ne s'affiche ? Vide le cache (Ctrl + F5 sur PC, cache de l'appli sur télé
 - **Batteries Zendure et Izypower / Isypower détectées automatiquement** (jusqu'à 6), avec réserve et charge maxi lues dans un capteur.
 - **Puces** pour les petites infos (températures, mode, lever / coucher du soleil…).
 - **Panneau « Détails »** en rubriques : valeurs, lignes, interrupteur Auto / Manuel, et même d'autres cartes.
+- **Panneau Maison 🏠** : **chauffage** (température actuelle, consigne − / +, modes Chauffe, Clim, Auto…), **caméras** et **compteurs** eau / gaz, dans des onglets.
 - **Plein écran**, **éditeur visuel** avec exemples, textes en français ou en anglais selon Home Assistant.
 - Fonctionne avec **n'importe quels capteurs de puissance**, sans dépendance.
 
@@ -159,6 +160,33 @@ details:
 
 Les valeurs sont rangées **en rubriques d'après leur icône** : `battery` → Batteries, `sun` / `sunrise` / `sunset` → Solaire, `bolt` / `plug` → Réseau, `chart` → Coûts, `temperature` / `water-heater` → Eau chaude & températures, `calendar` / `clock` → Suivi. `section: "Mon titre"` choisit la rubrique, `group: none` fait une seule liste.
 
+## 🏠 Le panneau Maison
+
+Un bouton maison apparaît en haut à droite dès que tu renseignes une de ces listes. Il ouvre un panneau avec des onglets :
+
+- **Chauffage** : une fiche par thermostat (`climate.*`) avec la température actuelle, la consigne réglable par − / + (envoyée 0,7 s après le dernier appui) et les boutons de mode proposés par ton thermostat (Arrêt, Chauffe, Clim, Auto, Déshum., Ventil.). Un `switch` ou un `input_boolean` (radiateur sur prise, fil pilote…) a simplement Allumer / Éteindre.
+- **Caméras** : l'image de chaque caméra, rafraîchie toutes les 10 s environ. Touche une caméra pour ouvrir le direct.
+- **Compteurs** : eau, gaz, ou tout autre capteur, avec une icône et une couleur automatiques. Touche pour voir l'historique.
+
+Tout se règle dans l'éditeur visuel (rubriques 🏠). En YAML :
+
+```yaml
+heating:
+  - climate.salon
+  - entity: climate.chambre
+    name: Chambre
+cameras:
+  - camera.jardin
+meters:
+  - entity: sensor.compteur_eau
+    name: Eau
+  - entity: sensor.compteur_gaz
+    name: Gaz
+    icon: mdi:fire
+    color: "#ffb547"
+house_panel_title: Maison   # facultatif
+```
+
 ## 🔧 Toutes les options
 
 **Capteurs et batteries**
@@ -185,6 +213,10 @@ Les valeurs sont rangées **en rubriques d'après leur icône** : `battery` → 
 | `points_portrait`, `routes_portrait` | Flux sur la photo portrait (écrits tout seuls par 📍) |
 | `place_flows` | `false` = pas de mode placement par appui long |
 | `show_flows` | `false` = photo seule, sans flux |
+| `heating` | thermostats du panneau Maison (`climate`, `switch`, `input_boolean`) |
+| `cameras` | caméras du panneau Maison |
+| `meters` | compteurs du panneau Maison (`entity`, `name`, `icon`, `color`) |
+| `house_panel_title` | titre du panneau Maison (défaut « Maison ») |
 | `battery_from_tiles` | Le flux des batteries part des tuiles (défaut `true`) |
 | `flow_curve` | `0` = lignes droites (défaut), ex. `60` pour des courbes |
 | `flow_labels` | Puissance affichée sur les flux (défaut `true`) |
@@ -221,6 +253,7 @@ Icônes : `temperature`, `water-heater`, `ev`, `plug`, `bolt`, `sunrise`, `sunse
 
 ## 🆕 Nouveautés
 
+- **1.1.0** : **panneau Maison 🏠** avec chauffage (consigne et modes), caméras et compteurs eau / gaz.
 - **1.0.1** : tuiles déplaçables au doigt sur téléphone (plus de sélection de texte ni de geste interrompu), **placement par appareil** (téléphone / tablette / ordinateur × paysage / portrait), **alignement magnétique** entre tuiles, plus d'écran noir après l'enregistrement.
 - **1.0.0** : **📍 placer les flux en touchant la photo** (paysage et portrait, coudes compris), image portrait dans l'éditeur, flux du portrait indépendants.
 - **0.23** : décor **« Maison au pied des montagnes »** (paysage + portrait).
