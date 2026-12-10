@@ -25,14 +25,14 @@ Rien ne s'affiche ? Vide le cache (Ctrl + F5 sur PC, cache de l'appli sur télé
 ## ✨ Fonctionnalités
 
 - **Flux animés** solaire → maison, réseau (achat / revente), batteries (charge / décharge), avec **la puissance sur chaque flux**, en lignes droites, en courbes ou **à angles**.
-- **Deux décors de démo** : *Coucher de soleil* et *Maison au pied des montagnes*, chacun en **paysage et en portrait**, avec les flux déjà placés.
+- **Deux images par défaut** intégrées : *Coucher de soleil* et *Maison au pied des montagnes*, chacun en **paysage et en portrait**, avec les flux déjà placés.
 - **Ta propre photo**, avec les flux posés **en touchant la photo 📍**, en paysage comme en portrait.
 - **Tuiles lumineuses** Production / Maison / Réseau et autant de pastilles que tu veux (chauffe-eau, borne, piscine…), **déplaçables par appui long**, sans jamais se chevaucher.
 - **Une tuile-jauge par batterie** : niveau, puissance, température, repère de réserve, « pleine vers 17:40 » / « jusqu'à 06:10 », « réserve atteinte ».
 - **Batteries Zendure et Izypower / Isypower détectées automatiquement** (jusqu'à 6), avec réserve et charge maxi lues dans un capteur.
 - **Puces** pour les petites infos (températures, mode, lever / coucher du soleil…).
 - **Panneau « Détails »** en rubriques : valeurs, lignes, interrupteur Auto / Manuel, et même d'autres cartes.
-- **Panneau Maison 🏠** : **chauffage** (température actuelle, consigne − / +, modes Chauffe, Clim, Auto…), **caméras** et **compteurs** eau / gaz, dans des onglets.
+- **Panneau Maison 🏠** : **équipements** à allumer / éteindre (pompe de piscine, chauffe-eau, lumières…), **chauffage** (température actuelle, consigne − / +, modes Chauffe, Clim, Auto…), **caméras** et **compteurs** eau / gaz, dans des onglets.
 - **Plein écran**, **éditeur visuel** avec exemples, textes en français ou en anglais selon Home Assistant.
 - Fonctionne avec **n'importe quels capteurs de puissance**, sans dépendance.
 
@@ -85,9 +85,9 @@ Plus d'exemples dans [`examples/`](examples).
 
 ## 🏡 Décors et photo
 
-### Les décors de démo
+### Les images par défaut
 
-Quand **Image de fond** est vide, la carte utilise un décor de démo, au choix dans l'éditeur (**Décor de démo**) :
+Quand **Image de fond** est vide, la carte utilise une de ses images par défaut, au choix dans l'éditeur (**Image par défaut**). Les valeurs affichées sont celles de tes vrais capteurs :
 
 | Décor | YAML |
 |---|---|
@@ -164,6 +164,7 @@ Les valeurs sont rangées **en rubriques d'après leur icône** : `battery` → 
 
 Un bouton maison apparaît en haut à droite dès que tu renseignes une de ces listes. Il ouvre un panneau avec des onglets :
 
+- **Équipements** : des interrupteurs personnalisables (pompe de piscine, chauffe-eau, lumière, prise…). Un appui allume ou éteint, un appui long ouvre la fiche Home Assistant. Tu peux afficher la puissance consommée avec un capteur. Les scripts, scènes et boutons ont un simple « Lancer ».
 - **Chauffage** : une fiche par thermostat (`climate.*`) avec la température actuelle, la consigne réglable par − / + (envoyée 0,7 s après le dernier appui) et les boutons de mode proposés par ton thermostat (Arrêt, Chauffe, Clim, Auto, Déshum., Ventil.). Un `switch` ou un `input_boolean` (radiateur sur prise, fil pilote…) a simplement Allumer / Éteindre.
 - **Caméras** : l'image de chaque caméra, rafraîchie toutes les 10 s environ. Touche une caméra pour ouvrir le direct.
 - **Compteurs** : eau, gaz, ou tout autre capteur, avec une icône et une couleur automatiques. Touche pour voir l'historique.
@@ -171,6 +172,14 @@ Un bouton maison apparaît en haut à droite dès que tu renseignes une de ces l
 Tout se règle dans l'éditeur visuel (rubriques 🏠). En YAML :
 
 ```yaml
+switches:
+  - entity: switch.pompe_piscine
+    name: Pompe piscine
+    icon: mdi:pool
+    power_entity: sensor.pompe_piscine_puissance   # facultatif
+  - switch.chauffe_eau
+  - light.terrasse
+  - script.arrosage
 heating:
   - climate.salon
   - entity: climate.chambre
@@ -205,14 +214,15 @@ house_panel_title: Maison   # facultatif
 
 | Option | Description |
 |---|---|
-| `demo` | Décor de démo : `coucher` (défaut) ou `montagne` |
-| `background` | Ta photo (sinon décor de démo) |
+| `demo` | Image par défaut : `coucher` (défaut) ou `montagne` |
+| `background` | Ta photo (sinon image par défaut) |
 | `background_portrait` | Ta photo pour les écrans en portrait |
 | `portrait_top` | Seulement si l'image portrait est la photo paysage prolongée : où elle commence (%) |
 | `points`, `routes` | Flux sur la photo paysage (écrits tout seuls par 📍) |
 | `points_portrait`, `routes_portrait` | Flux sur la photo portrait (écrits tout seuls par 📍) |
 | `place_flows` | `false` = pas de mode placement par appui long |
 | `show_flows` | `false` = photo seule, sans flux |
+| `switches` | équipements du panneau Maison (`entity`, `name`, `icon`, `color`, `power_entity`) : switch, light, input_boolean, fan, script, scene, button… |
 | `heating` | thermostats du panneau Maison (`climate`, `switch`, `input_boolean`) |
 | `cameras` | caméras du panneau Maison |
 | `meters` | compteurs du panneau Maison (`entity`, `name`, `icon`, `color`) |
@@ -253,12 +263,13 @@ Icônes : `temperature`, `water-heater`, `ev`, `plug`, `bolt`, `sunrise`, `sunse
 
 ## 🆕 Nouveautés
 
+- **1.2.0** : onglet **Équipements** dans le panneau Maison (pompe de piscine, chauffe-eau, lumières…), le décor de démo s'appelle maintenant **image par défaut**.
 - **1.1.0** : **panneau Maison 🏠** avec chauffage (consigne et modes), caméras et compteurs eau / gaz.
 - **1.0.1** : tuiles déplaçables au doigt sur téléphone (plus de sélection de texte ni de geste interrompu), **placement par appareil** (téléphone / tablette / ordinateur × paysage / portrait), **alignement magnétique** entre tuiles, plus d'écran noir après l'enregistrement.
 - **1.0.0** : **📍 placer les flux en touchant la photo** (paysage et portrait, coudes compris), image portrait dans l'éditeur, flux du portrait indépendants.
 - **0.23** : décor **« Maison au pied des montagnes »** (paysage + portrait).
 - **0.22.1** : les tuiles déplacées ne se chevauchent plus.
-- **0.22** : nouvelle image de démo avec **version portrait**, flux à angles (`routes`), flux des batteries depuis les tuiles, **tuiles déplaçables**, réserve et charge maxi lues dans un capteur, exemples dans l'éditeur, interrupteur des flux.
+- **0.22** : nouvelle image par défaut avec **version portrait**, flux à angles (`routes`), flux des batteries depuis les tuiles, **tuiles déplaçables**, réserve et charge maxi lues dans un capteur, exemples dans l'éditeur, interrupteur des flux.
 - **0.21** : batteries **Zendure** et **Izypower / Isypower** détectées automatiquement, capteurs de charge et de décharge séparés, température sur la tuile.
 - **0.20** : panneau Détails en rubriques, bouton Auto / Manuel, textes dans la langue de Home Assistant.
 - **0.19** : panneau Détails au style lumineux.
@@ -267,7 +278,7 @@ Icônes : `temperature`, `water-heater`, `ev`, `plug`, `bolt`, `sunrise`, `sunse
 
 ## 🖼️ Crédits
 
-Les images de démo ont été **générées par IA**. Projet non officiel, sans lien avec une marque ou un fabricant.
+Les images par défaut ont été **générées par IA**. Projet non officiel, sans lien avec une marque ou un fabricant.
 
 ## 📜 Licence
 
