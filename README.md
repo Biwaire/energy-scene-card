@@ -131,8 +131,8 @@ routes:                            # coudes entre le départ et la maison
 
 **Appui long** (½ s) sur une pastille du haut ou une grande tuile (Production, Maison, Réseau…), puis **glisse-la** où tu veux sur la photo et lâche.
 
-- La position est **enregistrée dans le tableau de bord** : la même sur tous tes écrans.
-- Deux placements séparés : un pour le **paysage**, un pour le **portrait**.
+- La position est **enregistrée dans le tableau de bord**, avec **un placement par appareil et par orientation** : téléphone, tablette, ordinateur × paysage, portrait. Placer tes tuiles sur le téléphone ne change rien sur la tablette.
+- **Aimant** : en approchant une autre tuile, elle s'aligne toute seule (même bord, côte à côte ou l'une sous l'autre, centres alignés), avec une ligne guide bleue.
 - Les tuiles **ne se chevauchent jamais** : lâchée sur une autre, une tuile glisse vers la place libre la plus proche (tuiles batteries et boutons évités aussi).
 - Réservé aux **administrateurs** (pas de tuile déplacée par erreur par les enfants 😉).
 - Tout remettre en place : éditeur › **↺ Remettre les tuiles déplacées à leur place**. Désactiver : `move_tiles: false`.
@@ -221,6 +221,7 @@ Icônes : `temperature`, `water-heater`, `ev`, `plug`, `bolt`, `sunrise`, `sunse
 
 ## 🆕 Nouveautés
 
+- **1.0.1** : tuiles déplaçables au doigt sur téléphone (plus de sélection de texte ni de geste interrompu), **placement par appareil** (téléphone / tablette / ordinateur × paysage / portrait), **alignement magnétique** entre tuiles, plus d'écran noir après l'enregistrement.
 - **1.0.0** : **📍 placer les flux en touchant la photo** (paysage et portrait, coudes compris), image portrait dans l'éditeur, flux du portrait indépendants.
 - **0.23** : décor **« Maison au pied des montagnes »** (paysage + portrait).
 - **0.22.1** : les tuiles déplacées ne se chevauchent plus.
