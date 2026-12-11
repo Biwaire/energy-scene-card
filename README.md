@@ -6,6 +6,9 @@ Une carte [Home Assistant](https://www.home-assistant.io/) qui affiche ta produc
 
 <p align="center">
   <img src="images/apercu-montagne.png" width="520" alt="Décor Maison au pied des montagnes">
+  <img src="images/apercu-mer-jour.png" width="520" alt="Décor Maison au bord de la mer, de jour">
+  <img src="images/apercu-mer.png" width="520" alt="Décor Maison au bord de la mer, coucher de soleil">
+  <img src="images/apercu-mer-nuit.png" width="520" alt="Décor Maison au bord de la mer, de nuit">
 </p>
 <p align="center">
   <img src="images/apercu-mobile.png" width="240" alt="Portrait sur téléphone">
@@ -25,7 +28,7 @@ Rien ne s'affiche ? Vide le cache (Ctrl + F5 sur PC, cache de l'appli sur télé
 ## ✨ Fonctionnalités
 
 - **Flux animés** solaire → maison, réseau (achat / revente), batteries (charge / décharge), avec **la puissance sur chaque flux**, en lignes droites, en courbes ou **à angles**.
-- **Deux images par défaut** intégrées : *Coucher de soleil* et *Maison au pied des montagnes*, chacun en **paysage et en portrait**, avec les flux déjà placés.
+- **Trois images par défaut** intégrées : *Coucher de soleil*, *Maison au pied des montagnes* et *Maison au bord de la mer*, chacun en **paysage et en portrait**, avec les flux déjà placés.
 - **Ta propre photo**, avec les flux posés **en touchant la photo 📍**, en paysage comme en portrait.
 - **Tuiles lumineuses** Production / Maison / Réseau et autant de pastilles que tu veux (chauffe-eau, borne, piscine…), **déplaçables par appui long**, sans jamais se chevaucher.
 - **Une tuile-jauge par batterie** : niveau, puissance, température, repère de réserve, « pleine vers 17:40 » / « jusqu'à 06:10 », « réserve atteinte ».
@@ -93,6 +96,7 @@ Quand **Image de fond** est vide, la carte utilise une de ses images par défaut
 |---|---|
 | Coucher de soleil (défaut) | `demo: coucher` |
 | Maison au pied des montagnes | `demo: montagne` |
+| Maison au bord de la mer (jour, coucher de soleil et nuit, change tout seul avec le soleil) | `demo: ocean` |
 
 Chacun a sa version **portrait** : sur téléphone ou tablette tenus debout, la carte bascule toute seule dessus.
 
@@ -214,7 +218,7 @@ house_panel_title: Maison   # facultatif
 
 | Option | Description |
 |---|---|
-| `demo` | Image par défaut : `coucher` (défaut) ou `montagne` |
+| `demo` | Image par défaut : `coucher` (défaut), `montagne` ou `ocean` |
 | `background` | Ta photo (sinon image par défaut) |
 | `background_portrait` | Ta photo pour les écrans en portrait |
 | `portrait_top` | Seulement si l'image portrait est la photo paysage prolongée : où elle commence (%) |
@@ -263,6 +267,8 @@ Icônes : `temperature`, `water-heater`, `ev`, `plug`, `bolt`, `sunrise`, `sunse
 
 ## 🆕 Nouveautés
 
+- **1.3.0** : nouvelle image par défaut **« Maison au bord de la mer »** en **trois ambiances** qui changent toutes seules selon le soleil (`sun.sun`) : plein jour (soleil à plus de 8°), coucher de soleil, puis nuit sous la lune (soleil à moins de −4°). Paysage + portrait, flux déjà placés.
+- **1.2.1** : dans l'éditeur visuel, **chaque rubrique se replie** d'un clic sur son titre (état mémorisé, nombre d'éléments affiché).
 - **1.2.0** : onglet **Équipements** dans le panneau Maison (pompe de piscine, chauffe-eau, lumières…), le décor de démo s'appelle maintenant **image par défaut**.
 - **1.1.0** : **panneau Maison 🏠** avec chauffage (consigne et modes), caméras et compteurs eau / gaz.
 - **1.0.1** : tuiles déplaçables au doigt sur téléphone (plus de sélection de texte ni de geste interrompu), **placement par appareil** (téléphone / tablette / ordinateur × paysage / portrait), **alignement magnétique** entre tuiles, plus d'écran noir après l'enregistrement.
