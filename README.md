@@ -401,6 +401,7 @@ Icônes : `temperature`, `water-heater`, `ev`, `plug`, `bolt`, `sunrise`, `sunse
 
 ## 🆕 Nouveautés
 
+- **1.4.1** : en portrait, les onglets du panneau Maison passent sur plusieurs lignes et le panneau reste centré.
 - **1.4.0** : **puissance souscrite** réglable avec alerte visuelle et sonore et historique des dépassements, tout se règle dans **l'éditeur visuel**, onglets **Batteries** (mode, puissances max, seuils, planning), **Chauffe-eau** (scripts de forçage, programme, interrupteurs), **Borne** (intensité en ampères, marche / arrêt, mode, sources, modes autorisés, planning, voitures) et **Piscine** (pompe automatique, marche forcée, temps restant) dans le panneau Maison.
 - **1.3.0** : nouvelle image par défaut **« Maison au bord de la mer »** en **trois ambiances** qui changent toutes seules selon le soleil (`sun.sun`) : plein jour (soleil à plus de 8°), coucher de soleil, puis nuit sous la lune (soleil à moins de −4°). Paysage + portrait, flux déjà placés.
 - **1.2.1** : dans l'éditeur visuel, **chaque rubrique se replie** d'un clic sur son titre (état mémorisé, nombre d'éléments affiché).
