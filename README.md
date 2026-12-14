@@ -15,11 +15,11 @@ Une carte [Home Assistant](https://www.home-assistant.io/) qui affiche ta produc
   <img src="images/apercu-details.png" width="240" alt="Panneau Détails">
 </p>
 
-> *English summary:* a Lovelace card showing solar, grid, house and batteries over a house photo with animated energy flows and live power labels. Two demo scenes (landscape + portrait), your own photo with **tap-to-place flows**, draggable tiles, one gauge per battery, Zendure / Izypower auto-detection, a details panel, fullscreen and a visual editor. Install through HACS (custom repository, type Dashboard). Licensed CC BY-NC-SA 4.0 (no resale).
+> *English summary:* a Lovelace card showing solar, grid, house and batteries over a house photo with animated energy flows and live power labels. Two demo scenes (landscape + portrait), your own photo with **tap-to-place flows**, draggable tiles, one gauge per battery, Zendure / Izypower auto-detection, a details panel, fullscreen and a visual editor. Install through the Home Assistant Marketplace (Settings › Marketplace › Add from link, type Dashboard). Licensed CC BY-NC-SA 4.0 (no resale).
 
 ## 🚀 Démarrage rapide
 
-1. **Installer** : Marketplace (anciennement HACS) › ⋮ › Dépôts personnalisés › `https://github.com/Biwaire/energy-scene-card`, type **Tableau de bord** › Télécharger.
+1. **Installer** : Paramètres › **Marketplace** (anciennement HACS) › **Ajouter depuis un lien** › `https://github.com/Biwaire/energy-scene-card` › Installer.
 2. **Afficher** : ouvre un tableau de bord › ✏️ Modifier › **+ Ajouter une carte** › cherche **Energy Scene Card**.
 3. **Régler** : les batteries Zendure / Izypower sont trouvées toutes seules ; choisis au moins ton **capteur réseau**, le reste se règle dans l'éditeur visuel (chaque champ a un exemple).
 
@@ -41,11 +41,13 @@ Rien ne s'affiche ? Vide le cache (Ctrl + F5 sur PC, cache de l'appli sur télé
 
 ## 📥 Installation
 
-### Avec le Marketplace (HACS)
+### Avec le Marketplace (Home Assistant 2026.11 et plus)
 
-1. Marketplace › menu ⋮ › **Dépôts personnalisés**
-2. Ajoute `https://github.com/Biwaire/energy-scene-card`, type **Tableau de bord**
+1. **Paramètres › Marketplace** (il a remplacé HACS)
+2. **Ajouter depuis un lien** › colle `https://github.com/Biwaire/energy-scene-card`
 3. Installe **Energy Scene Card**, puis recharge la page (Ctrl + F5, ou vide le cache de l'appli)
+
+> Home Assistant 2026.10 ou plus ancien : même chose dans HACS › ⋮ › Dépôts personnalisés, type **Tableau de bord**.
 
 ### À la main
 
@@ -200,6 +202,138 @@ meters:
 house_panel_title: Maison   # facultatif
 ```
 
+### Batteries, chauffe-eau, borne et piscine
+
+Le panneau Maison gagne les onglets **Batteries** (mode de gestion, puissances max, seuils, planning de recharge), **Chauffe-eau**, **Borne** et **Piscine**. Une pastille `extras` dont l'entité est la puissance de la borne (ou qui a `panel: ev`, `ecs` ou `pool`) ouvre directement le bon onglet.
+
+Quatre panneaux de commande, **tout se règle dans l'éditeur visuel** (rubrique « 🏠 Panneau Maison » ou « Batteries, chauffe-eau, borne et piscine ») : ajoute une commande, choisis l'entité, son nom, et dans « Options » l'unité, le pas, la tension (pour afficher des ampères), les boutons rapides, la confirmation… Les flèches ↑ ↓ changent l'ordre. Le YAML reste possible :
+
+- **Batteries** (`battery_panel`) : mode de gestion, puissances max avec boutons rapides, seuils, planning de recharge, LED et off-grid.
+- **Chauffe-eau** : tes scripts (forçage, arrêt, programme), avec l'état du forçage en cours, et tes interrupteurs.
+- **Borne** : état de la borne, intensité réglable en ampères, marche / arrêt, mode, sources d'énergie, modes autorisés, planning et tes voitures.
+- **Piscine** : pompe automatique avec sa plage horaire, marche forcée avec durée et temps restant.
+
+Chaque commande s'affiche selon son type d'entité :
+
+| Entité | Affichage |
+|---|---|
+| `script`, `scene`, `button` | bouton ▶ « Lancer » (`confirm:` demande une confirmation, `state_entity:` affiche une valeur, ex. la durée du forçage) |
+| `input_boolean`, `switch`, `light`, `automation` | interrupteur (`readonly: true` = simple voyant) |
+| `input_number`, `number` | − valeur + (`voltage: 230` affiche des ampères, `min` / `max` / `step` / `unit`, `presets: [0, 2400]` ajoute des boutons rapides) |
+| `input_select`, `select` | un bouton par choix (`labels:` pour renommer) |
+| `input_datetime` | heure modifiable |
+| `timer` | temps restant |
+| autre (`sensor`…) | valeur, et sa fiche au toucher |
+
+```yaml
+battery_panel:
+  sections:
+    - title: Mode de gestion
+      controls:
+        - entity: input_select.xxx_mode_batteries
+    - title: Puissances maximales
+      controls:
+        - entity: number.xxx_max_charge_power
+          name: Puissance de charge max
+          step: 50
+          presets: [50, 2400, 4800]
+    - title: Planning de recharge
+      toggle: input_boolean.xxx_planning_recharge
+      controls:
+        - entity: input_number.xxx_recharge_puissance
+          name: Puissance planifiée
+      slots:
+        - name: Nuit
+          start: input_datetime.xxx_debut_nuit
+          end: input_datetime.xxx_fin_nuit
+water_heater:
+  controls:
+    - entity: script.xxx_forcage_palier
+      name: Forçage par palier
+      state_entity: input_number.xxx_force_duree   # 0 = OFF, sinon « 30 min »
+      unit: min
+    - entity: script.xxx_forcage_off
+      name: Arrêter le forçage
+    - entity: script.xxx_programme
+      name: Programme 14h34 → 17h04
+      confirm: Lancer le programme ?
+    - entity: input_boolean.xxx_forcage_nuit
+      name: Forçage nuit
+charger:
+  name: Borne
+  status_entity: sensor.xxx_etat_de_charge         # Débranchée, Branchée, En charge…
+  power_entity: sensor.xxx_puissance               # au-dessus de 100 W : « En charge »
+  info:
+    - entity: sensor.xxx_energie
+      name: Énergie
+  sections:
+    - controls:
+        - entity: number.xxx_puissance_maximale_de_charge
+          name: Intensité
+          voltage: 230
+          min: 6
+          max: 32
+        - entity: switch.xxx_demarrer_la_recharge
+          name: Recharge
+        - entity: select.xxx_mode_de_controle
+          name: Mode
+    - title: Modes autorisés
+      controls:
+        - entity: input_boolean.xxx_charge_boost
+          name: Boost
+    - title: Planning
+      toggle: input_boolean.xxx_planning_recharge
+      slots:
+        - name: Nuit
+          start: input_datetime.xxx_debut_nuit
+          end: input_datetime.xxx_fin_nuit
+  cars:
+    - name: Ma voiture
+      soc: sensor.xxx_batterie
+      range: sensor.xxx_autonomie
+      charging: binary_sensor.xxx_en_charge
+      plug: sensor.xxx_etat_du_branchement
+      time_left: sensor.xxx_temps_de_charge_restant
+pool:
+  name: Piscine
+  state_entity: switch.xxx_pompe                   # facultatif
+  sections:
+    - title: Pompe automatique
+      controls:
+        - entity: input_boolean.xxx_piscine_auto
+          name: Mode automatique
+      slots:
+        - name: Plage
+          start: input_datetime.xxx_piscine_debut
+          end: input_datetime.xxx_piscine_fin
+    - title: Marche forcée
+      controls:
+        - entity: input_boolean.xxx_piscine_forcee
+          name: Marche forcée
+        - entity: input_number.xxx_piscine_duree
+          name: Durée
+        - entity: timer.xxx_piscine
+          name: Temps restant
+```
+
+## ⚡ Puissance souscrite et dépassements
+
+Dans l'éditeur, rubrique **⚡ Puissance souscrite et alerte** : règle ta puissance souscrite de 3 à 22 kW et le seuil d'alerte (90 % par défaut).
+
+- Au-dessus du seuil d'alerte, la pastille **Réseau** passe en **orange**.
+- Au-delà de la puissance souscrite, elle **clignote en rouge** : « ⚠ Dépassement · 122 % ».
+- **Alerte sonore** : un triple bip au début du dépassement, puis toutes les 30 s. Pour ne jamais avoir de son, décoche « Alerte sonore » dans l'éditeur (`sound: false`).
+- Toucher la pastille Réseau ouvre l'onglet **Réseau** du panneau Maison : jauge, dépassements du jour, dernier dépassement, pic le plus haut (retenus sur l'appareil), boutons « Couper le son », « Tester le son » et « Effacer l'historique ».
+
+Même format que la Biwaire Maison Card, tu peux copier le bloc de l'une à l'autre :
+
+```yaml
+grid_info:
+  limit: 9      # kW
+  alert: 90     # %
+  sound: true   # alerte sonore
+```
+
 ## 🔧 Toutes les options
 
 **Capteurs et batteries**
@@ -267,6 +401,7 @@ Icônes : `temperature`, `water-heater`, `ev`, `plug`, `bolt`, `sunrise`, `sunse
 
 ## 🆕 Nouveautés
 
+- **1.4.0** : **puissance souscrite** réglable avec alerte visuelle et sonore et historique des dépassements, tout se règle dans **l'éditeur visuel**, onglets **Batteries** (mode, puissances max, seuils, planning), **Chauffe-eau** (scripts de forçage, programme, interrupteurs), **Borne** (intensité en ampères, marche / arrêt, mode, sources, modes autorisés, planning, voitures) et **Piscine** (pompe automatique, marche forcée, temps restant) dans le panneau Maison.
 - **1.3.0** : nouvelle image par défaut **« Maison au bord de la mer »** en **trois ambiances** qui changent toutes seules selon le soleil (`sun.sun`) : plein jour (soleil à plus de 8°), coucher de soleil, puis nuit sous la lune (soleil à moins de −4°). Paysage + portrait, flux déjà placés.
 - **1.2.1** : dans l'éditeur visuel, **chaque rubrique se replie** d'un clic sur son titre (état mémorisé, nombre d'éléments affiché).
 - **1.2.0** : onglet **Équipements** dans le panneau Maison (pompe de piscine, chauffe-eau, lumières…), le décor de démo s'appelle maintenant **image par défaut**.
